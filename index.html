@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cobalt Syndicate | Institutional Partner Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        :root {
+            --cobalt-blue: #1e40af; 
+            --cobalt-gold: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.12);
+            --cobalt-dark: #020617;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--cobalt-dark);
+            color: #f1f5f9;
+            overflow-x: hidden;
+            cursor: none;
+            scroll-behavior: smooth;
+        }
+
+        /* --- GOLD MOUSE TRAIL --- */
+        #cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--cobalt-gold);
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s ease-out, background-color 0.3s ease;
+            left: -20px;
+            top: -20px;
+        }
+
+        #cursor-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s ease, height 0.5s ease, opacity 0.5s ease;
+            opacity: 0.3;
+        }
+
+        /* --- INTERACTIVE HOVER ZOOM --- */
+        .hover-zoom {
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease, color 0.3s ease;
+            display: inline-block;
+        }
+        .hover-zoom:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        .gold-text {
+            background: linear-gradient(135deg, #fef08a, #d4af37, #b45309);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .z-content { position: relative; z-index: 20; }
+        .z-background { position: fixed; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; }
+        
+        .header-spacer { height: 100px; }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(30, 64, 175, 0.4); 
+            background: rgba(15, 23, 42, 0.6);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--cobalt-blue); }
+
+        .text-highlight {
+            position: relative;
+            z-index: 1;
+            white-space: nowrap;
+            color: #fff;
+        }
+        .text-highlight::after {
+            content: '';
+            position: absolute;
+            left: -2px;
+            bottom: 2px;
+            width: calc(100% + 4px);
+            height: 35%;
+            background: var(--cobalt-blue);
+            opacity: 0.7;
+            z-index: -1;
+            transform: skewX(-15deg);
+        }
+
+        .system-status-pill {
+            background: rgba(30, 64, 175, 0.1);
+            border: 1px solid rgba(30, 64, 175, 0.3);
+            border-radius: 9999px;
+            padding: 4px 20px;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            color: #60a5fa;
+            font-weight: 900;
+        }
+
+        .glow-button {
+            position: relative;
+            overflow: hidden;
+        }
+        .glow-button::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.5s;
+        }
+        .glow-button:hover::before {
+            left: 100%;
+        }
+
+        .logo-img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px rgba(30, 64, 175, 0.5));
+        }
+
+        .social-icon-wrapper {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+        .social-icon-wrapper:hover {
+            background: rgba(30, 64, 175, 0.1);
+            border-color: var(--cobalt-blue);
+        }
+
+        .tradingview-widget-copyright {
+            font-size: 10px !important;
+            color: #475569 !important;
+            text-align: center;
+            padding-top: 8px;
+        }
+
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            #cursor-dot, #cursor-glow { display: none; }
+        }
+    </style>
+</head>
+<body class="selection:bg-blue-600 selection:text-white">
+
+    <!-- Interaction Elements -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-glow"></div>
+
+    <!-- Background Elements -->
+    <div class="z-background pointer-events-none opacity-30">
+        <div class="absolute top-[-10%] left-[-10%] w-[800px] h-[800px] bg-blue-900/30 blur-[150px] rounded-full"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-blue-600/10 blur-[150px] rounded-full"></div>
+    </div>
+
+    <!-- Header -->
+    <nav class="fixed top-0 w-full p-4 md:p-6 z-[100] bg-slate-950/80 backdrop-blur-2xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-4 hover-zoom cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <img src="https://uploads.onecompiler.io/44etutbr3/44j9zxnqc/Final%20logo.png" alt="Logo" class="logo-img" onerror="this.src='https://via.placeholder.com/48/1e40af/FFFFFF?text=CS'">
+                <div class="flex flex-col">
+                    <span class="text-lg font-black tracking-tighter uppercase italic text-white leading-none">Cobalt Syndicate</span>
+                    <span class="text-[7px] tracking-[0.5em] uppercase text-slate-500 font-bold"><span class="text-highlight">Institutional System</span></span>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap justify-center items-center space-x-4 md:space-x-10 text-[9px] font-black tracking-[0.2em] uppercase">
+                <a href="#market-view" class="hover-zoom text-slate-400 hover:text-blue-400 transition-colors">Market</a>
+                <a href="#broker" class="hover-zoom text-slate-400 hover:text-blue-400 transition-colors">Broker</a>
+                <a href="#partners" class="hover-zoom text-slate-400 hover:text-blue-400 transition-colors">Prop Partners</a>
+                <a href="#social-hub" class="hover-zoom text-slate-400 hover:text-blue-400 transition-colors">Social Hub</a>
+                <a href="https://whop.com/the-cobalt-syndicate/" target="_blank" class="px-6 py-2.5 bg-blue-600 border border-blue-400/20 rounded-lg shadow-lg shadow-blue-900/40 text-white hover-zoom glow-button">Access Whop</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="relative z-content">
+        <div class="header-spacer"></div>
+
+        <!-- Hero Section -->
+        <section class="min-h-[85vh] flex flex-col items-center justify-center px-6 text-center">
+            <div class="system-status-pill uppercase mb-8">
+                <span class="text-highlight">Institutional System 1.0</span> Live
+            </div>
+
+            <h1 class="text-5xl md:text-[110px] font-black tracking-tighter leading-[0.9] mb-10 text-white uppercase italic">
+                Scale Your <br>
+                <span class="gold-text hover-zoom">Capital.</span>
+            </h1>
+
+            <p class="max-w-2xl text-slate-400 text-lg md:text-xl font-medium leading-relaxed mb-16 px-4">
+                Institutional-grade trading infrastructure and elite broker partnerships. Connect with our verified network to <span class="text-highlight">maximize execution.</span>
+            </p>
+
+            <div class="flex flex-col md:flex-row gap-4">
+                <a href="https://whop.com/the-cobalt-syndicate/" target="_blank" class="px-10 py-4 bg-[#1e293b] border border-blue-500/20 rounded-xl text-white font-black uppercase tracking-widest text-[10px] flex items-center gap-3 hover-zoom group">
+                    <i class="fas fa-shopping-cart text-lg group-hover:rotate-12 transition-transform"></i> Join Whop
+                </a>
+                <a href="https://discord.gg/d8VnYtpFHY" target="_blank" class="px-10 py-4 bg-blue-600 border border-blue-500/20 rounded-xl text-white font-black uppercase tracking-widest text-[10px] flex items-center gap-3 hover-zoom group">
+                    <i class="fab fa-discord text-lg group-hover:rotate-12 transition-transform"></i> Discord Hub
+                </a>
+            </div>
+        </section>
+
+        <!-- Market View (TradingView Integration) -->
+        <section id="market-view" class="py-12 px-6 scroll-mt-24">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-5xl font-black italic text-white uppercase tracking-tighter mb-2">Market Intelligence</h2>
+                    <p class="text-slate-500 tracking-[0.4em] uppercase font-bold text-[9px]">Real-time <span class="gold-text">XAUUSD</span> Institutional Feed</p>
+                </div>
+
+                <div class="glass-panel p-2 rounded-[2rem] overflow-hidden border-white/5 shadow-2xl">
+                    <!-- TradingView Widget BEGIN -->
+                    <div class="tradingview-widget-container" style="height:600px;width:100%">
+                        <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
+                        <div class="tradingview-widget-copyright">
+                            <a href="https://www.tradingview.com/symbols/XAUUSD/" rel="noopener nofollow" target="_blank">
+                                <span class="blue-text italic font-bold">XAUUSD Chart</span>
+                            </a> by TradingView
+                        </div>
+                        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+                        {
+                            "autosize": true,
+                            "symbol": "OANDA:XAUUSD",
+                            "interval": "D",
+                            "timezone": "Etc/UTC",
+                            "theme": "dark",
+                            "style": "1",
+                            "locale": "en",
+                            "enable_publishing": false,
+                            "allow_symbol_change": true,
+                            "calendar": false,
+                            "details": false,
+                            "hide_side_toolbar": true,
+                            "hide_top_toolbar": false,
+                            "hide_legend": false,
+                            "hide_volume": false,
+                            "hotlist": false,
+                            "backgroundColor": "#0F0F0F",
+                            "gridColor": "rgba(242, 242, 242, 0.06)",
+                            "save_image": true,
+                            "container_id": "tradingview_market_chart"
+                        }
+                        </script>
+                    </div>
+                    <!-- TradingView Widget END -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Institutional Broker Terminal -->
+        <section id="broker" class="py-24 px-6 scroll-mt-24">
+            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-12">
+                <!-- Tradin Broker Card -->
+                <div class="lg:w-1/2">
+                    <div class="glass-panel p-10 rounded-[3rem] border-white/10 h-full flex flex-col">
+                        <h4 class="text-blue-400 text-[10px] font-black uppercase tracking-[0.6em] mb-4">Prime Partner</h4>
+                        <h2 class="text-5xl font-black text-white italic uppercase mb-6 leading-tight">Broker: <span class="gold-text">Tradin</span></h2>
+                        <p class="text-slate-400 text-lg font-medium mb-8 leading-relaxed">
+                            Deep liquidity for algorithmic setups. Zero slippage and lightning-fast execution.
+                        </p>
+                        <div class="space-y-4 mb-10">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-300">Raw Spread Feeds</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-300">0.0ms Internal Latency</span>
+                            </div>
+                        </div>
+                        <a href="https://app.tradin.com/register?brd=1&sidc=3F68F874-D8ED-4E0B-920E-76B4F8C44C40" target="_blank" class="mt-auto inline-block text-center px-12 py-5 bg-blue-600 rounded-2xl text-white font-black uppercase tracking-widest text-xs shadow-2xl shadow-blue-900/50 hover:bg-blue-500 hover-zoom">
+                            Register Tradin Account
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Instant Funding / Affiliate Card -->
+                <div class="lg:w-1/2">
+                    <div class="glass-panel p-10 rounded-[3rem] border-white/10 h-full flex flex-col">
+                        <h4 class="text-blue-400 text-[10px] font-black uppercase tracking-[0.6em] mb-4">Capital Growth</h4>
+                        <h2 class="text-5xl font-black text-white italic uppercase mb-6 leading-tight">Instant <span class="gold-text">Funding</span></h2>
+                        <p class="text-slate-400 text-lg font-medium mb-8 leading-relaxed">
+                            Bypass evaluations with direct capital allocation. High-leverage institutional access.
+                        </p>
+                        <div class="space-y-4 mb-10">
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-300">No Evaluation Phase</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-2 h-2 rounded-full bg-blue-500"></div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-slate-300">Instant Payout Activation</span>
+                            </div>
+                        </div>
+                        <a href="https://affs.click/jXxmD" target="_blank" class="mt-auto inline-block text-center px-12 py-5 bg-white/5 border border-white/10 rounded-2xl text-white font-black uppercase tracking-widest text-xs hover:bg-white/10 hover-zoom">
+                            Claim Instant Funding
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prop Firm Partners -->
+        <section id="partners" class="py-24 px-6 bg-slate-950/20 scroll-mt-24">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-20">
+                    <h2 class="text-4xl md:text-6xl font-black italic text-white uppercase tracking-tighter mb-4">Primary Prop Partner</h2>
+                    <p class="text-slate-500 tracking-[0.4em] uppercase font-bold text-[9px]">The Syndicate's <span class="text-highlight">Official Choice</span></p>
+                </div>
+                
+                <div class="glass-panel p-8 md:p-20 rounded-[4rem] group hover-zoom relative overflow-hidden">
+                    <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-600/10 blur-[120px] rounded-full pointer-events-none"></div>
+                    
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+                        <h3 class="text-5xl md:text-7xl font-black text-white italic group-hover:text-blue-400 transition-colors">FundingPips</h3>
+                        <div class="px-8 py-3 bg-blue-600/10 border border-blue-500/20 rounded-2xl text-sm font-black text-blue-400 uppercase tracking-widest">
+                            Affiliate Code: <span class="text-white ml-2">ZABERFX</span>
+                        </div>
+                    </div>
+                    
+                    <p class="text-slate-400 text-xl md:text-2xl italic mb-16 leading-relaxed max-w-2xl">
+                        The ultimate choice for modern traders. Featuring industry-low spreads, <span class="text-highlight">high payout frequency</span>, and a robust platform designed for consistent scalability.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-16">
+                        <div class="text-center">
+                            <div class="text-blue-400 text-2xl font-black italic">80%</div>
+                            <div class="text-[8px] text-slate-500 uppercase font-bold tracking-widest mt-1">Default Split</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-blue-400 text-2xl font-black italic">5 Days</div>
+                            <div class="text-[8px] text-slate-500 uppercase font-bold tracking-widest mt-1">Payout Cycle</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-blue-400 text-2xl font-black italic">Raw</div>
+                            <div class="text-[8px] text-slate-500 uppercase font-bold tracking-widest mt-1">Spread Access</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-blue-400 text-2xl font-black italic">1:100</div>
+                            <div class="text-[8px] text-slate-500 uppercase font-bold tracking-widest mt-1">Leverage</div>
+                        </div>
+                    </div>
+
+                    <a href="https://app.fundingpips.com/register?ref=ZABERFX" target="_blank" class="w-full text-center block px-12 py-6 bg-blue-600 rounded-3xl text-white font-black uppercase tracking-[0.2em] text-sm shadow-2xl shadow-blue-900/50 hover:bg-blue-500 transition-all">
+                        Initiate FundingPips Challenge
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Hub -->
+        <section id="social-hub" class="py-32 px-6 scroll-mt-24">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-20">
+                    <div class="inline-flex items-center gap-4 px-6 py-2 bg-blue-600/10 rounded-full border border-blue-500/20 mb-6">
+                        <i class="fas fa-globe text-blue-500 text-xs animate-pulse"></i>
+                        <span class="text-[9px] font-black uppercase tracking-widest text-blue-400">Cobalt Social Hub</span>
+                    </div>
+                    <h2 class="text-4xl md:text-7xl font-black italic text-white uppercase tracking-tighter mb-4">Global Network</h2>
+                    <p class="text-slate-500 text-[10px] font-bold tracking-[0.4em] uppercase">Join the <span class="text-highlight">Syndicate Ecosystem</span></p>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <a href="https://whop.com/the-cobalt-syndicate/" target="_blank" class="glass-panel p-8 rounded-3xl group text-center hover-zoom">
+                        <div class="social-icon-wrapper w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-shopping-cart text-2xl text-orange-500"></i>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-white">Whop Store</div>
+                    </a>
+                    <a href="https://discord.gg/d8VnYtpFHY" target="_blank" class="glass-panel p-8 rounded-3xl group text-center hover-zoom">
+                        <div class="social-icon-wrapper w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-discord text-2xl text-blue-400"></i>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-white">Discord</div>
+                    </a>
+                    <a href="https://www.tiktok.com/@zaberfx" target="_blank" class="glass-panel p-8 rounded-3xl group text-center hover-zoom">
+                        <div class="social-icon-wrapper w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-tiktok text-2xl text-white"></i>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-white">TikTok</div>
+                    </a>
+                    <a href="https://t.me/+51tP32F4PgM5M2Fl" target="_blank" class="glass-panel p-8 rounded-3xl group text-center hover-zoom">
+                        <div class="social-icon-wrapper w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-telegram-plane text-2xl text-sky-400"></i>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-white">Telegram</div>
+                    </a>
+                    <a href="https://www.instagram.com/zaberfx_/" target="_blank" class="glass-panel p-8 rounded-3xl group text-center hover-zoom">
+                        <div class="social-icon-wrapper w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-instagram text-2xl text-pink-500"></i>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-white">Instagram</div>
+                    </a>
+                    <a href="https://www.youtube.com/@CobaltSyndicate" target="_blank" class="glass-panel p-8 rounded-3xl group text-center hover-zoom">
+                        <div class="social-icon-wrapper w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-youtube text-2xl text-red-600"></i>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-white">YouTube</div>
+                    </a>
+                    <a href="https://www.facebook.com/share/1PNsVFx59k/" target="_blank" class="glass-panel p-8 rounded-3xl group text-center hover-zoom">
+                        <div class="social-icon-wrapper w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-facebook text-2xl text-blue-600"></i>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-white">Facebook</div>
+                    </a>
+                    <a href="https://x.com/FX_Syndicate_" target="_blank" class="glass-panel p-8 rounded-3xl group text-center hover-zoom">
+                        <div class="social-icon-wrapper w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fab fa-x-twitter text-2xl text-white"></i>
+                        </div>
+                        <div class="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-white">X / Twitter</div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Centered Footer -->
+        <footer class="relative py-24 bg-slate-950/80 border-t border-white/5 overflow-hidden text-center">
+            <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[300px] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none"></div>
+
+            <div class="max-w-4xl mx-auto px-6 relative z-10 flex flex-col items-center">
+                <div class="flex flex-col items-center mb-12">
+                    <img src="https://uploads.onecompiler.io/44etutbr3/44j9zxnqc/Final%20logo.png" alt="Logo" class="logo-img mb-6" onerror="this.src='https://via.placeholder.com/48/1e40af/FFFFFF?text=CS'">
+                    <h5 class="text-3xl font-black text-white italic uppercase tracking-tighter mb-4">Cobalt Syndicate</h5>
+                    <p class="text-slate-500 text-[11px] font-medium tracking-[0.1em] uppercase max-w-lg leading-relaxed">
+                        The institutional standard for community-driven trading. Providing the infrastructure for the <span class="text-highlight">next generation of elite traders</span>.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-6 md:gap-12 mb-16 text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">
+                    <a href="#market-view" class="hover:text-blue-400 transition-colors">Market</a>
+                    <a href="#broker" class="hover:text-blue-400 transition-colors">Broker Portal</a>
+                    <a href="#partners" class="hover:text-blue-400 transition-colors">Prop Partners</a>
+                    <a href="#social-hub" class="hover:text-blue-400 transition-colors">Social Hub</a>
+                </div>
+
+                <div class="pt-12 border-t border-white/5 w-full flex flex-col items-center gap-6">
+                    <p class="text-[9px] font-medium text-slate-600 tracking-[0.3em] uppercase">
+                        &copy; 2026 THE COBALT SYNDICATE INFRASTRUCTURE &bull; <span class="text-highlight">ALL RIGHTS RESERVED</span>
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                        <span class="text-[8px] font-black text-slate-500 uppercase tracking-widest">System Status: <span class="text-highlight">Operational</span></span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const dot = document.getElementById('cursor-dot');
+            const glow = document.getElementById('cursor-glow');
+
+            document.addEventListener('mousemove', (e) => {
+                const { clientX: x, clientY: y } = e;
+                window.requestAnimationFrame(() => {
+                    dot.style.left = x + 'px';
+                    dot.style.top = y + 'px';
+                    glow.style.left = x + 'px';
+                    glow.style.top = y + 'px';
+                });
+            });
+
+            const interactiveElements = document.querySelectorAll('a, button, .hover-zoom, .glass-panel');
+            
+            interactiveElements.forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    glow.style.width = '300px';
+                    glow.style.height = '300px';
+                    glow.style.opacity = '0.5';
+                    dot.style.transform = 'scale(4)';
+                    dot.style.backgroundColor = 'white';
+                });
+                el.addEventListener('mouseleave', () => {
+                    glow.style.width = '200px';
+                    glow.style.height = '200px';
+                    glow.style.opacity = '0.3';
+                    dot.style.transform = 'scale(1)';
+                    dot.style.backgroundColor = 'var(--cobalt-gold)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
